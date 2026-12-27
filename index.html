@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulator Kamera dan Lensa</title>
+<meta name="description" content="Media belajar kamera dan lensa untuk siswa Broadcasting dan Perfilman SMK Negeri 7 Surakarta.">
+<meta name="theme-color" content="#1c1e1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/ikon-192.png">
+<link rel="apple-touch-icon" href="img/ikon-192.png">
+<link rel="stylesheet" href="huruf/huruf.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<section id="awal" class="layar">
+  <div class="depan">
+    <div class="sekolah"><img src="img/logo-smkn7.png" alt="Logo SMK Negeri 7 Surakarta" width="64" height="63"><p><b>SMK Negeri 7 Surakarta</b><br>Broadcasting dan Perfilman</p></div>
+    <h1>Simulator Kamera dan Lensa</h1>
+    <p class="intro">Atur kamera seperti di lokasi syuting. Lihat posisi kameranya dalam 3D, lihat hasilnya di preview, lalu jepret.</p>
+    <form id="form">
+      <label>Nama lengkap<input id="nama" maxlength="40" autocomplete="off" placeholder="contoh: Dimas Prasetyo" required></label>
+      <label>Kelas<input id="kelas" maxlength="20" autocomplete="off" placeholder="contoh: XI BP 1" required></label>
+      <button class="utama" id="mulai" disabled>Menyiapkan kamera…</button>
+      <div class="muat"><i id="muat"></i></div>
+    </form>
+    <p class="kredit">Pengembang: <b>Noves Hendiansa, S.Sn.</b><br><span id="info"></span></p>
+  </div>
+</section>
+
+<main id="kerja" class="layar" hidden>
+  <header>
+    <b class="merek">Kamera dan Lensa</b>
+    <div class="pilih" role="group" aria-label="Lokasi"><button data-lokasi="siang">Siang</button><button data-lokasi="malam">Malam</button></div>
+    <button id="bMisi">Misi</button><button id="bBebas" hidden>Bebas</button><button id="bHasil">Hasil</button>
+    <span class="siswa" id="siswa"></span>
+    <button id="bPenuh" aria-label="Layar penuh">Layar penuh</button>
+  </header>
+
+  <section id="pv" class="jendela" aria-label="Preview kamera. Ketuk untuk memfokuskan, geser untuk mengarahkan kamera.">
+    <span class="label">Preview kamera</span>
+    <canvas id="histo" width="128" height="48" aria-hidden="true"></canvas>
+    <i class="kisi"></i><i id="titik"></i>
+    <button id="tengah" hidden>Kembali ke patung</button>
+    <div id="hud"><span id="hF"></span><span id="hT"></span><span id="hA"></span><span id="hI"></span><span class="mt"><canvas id="meter" width="260" height="44"></canvas><b id="hM"></b></span></div>
+    <div id="proses" hidden><p>Merekam cahaya</p><div class="muat"><i id="maju"></i></div></div>
+  </section>
+
+  <section id="dn" class="jendela" aria-label="Lokasi 3D. Geser untuk memutar, cubit atau gulir untuk mendekat.">
+    <span class="label">Lokasi 3D</span>
+    <div class="sudut"><button data-pandang="samping">Samping</button><button data-pandang="atas">Atas</button><button data-pandang="kamera">Kamera</button></div>
+    <p id="zona"></p>
+  </section>
+
+  <button id="kartu" hidden><img id="kImg" alt=""><span><b id="kJ"></b><em id="kT"></em></span></button>
+
+  <section id="panel" aria-label="Pengaturan kamera">
+    <div id="ubin" role="tablist"></div>
+    <div id="putar">
+      <button class="geser" id="kurang" aria-label="Putar ke kiri">‹</button>
+      <canvas id="cincin" tabindex="0" role="slider" aria-label="Cincin pengatur"></canvas>
+      <button class="geser" id="tambah" aria-label="Putar ke kanan">›</button>
+    </div>
+    <p id="ket" aria-live="polite"></p>
+    <button id="jepret" aria-label="Jepret foto"><i></i></button>
+  </section>
+</main>
+
+<section id="dMisi" class="dialog" hidden><div class="kotak lebar"><div class="kepala"><h2>Pilih misi</h2><button data-tutup>Tutup</button></div><div id="daftar"></div></div></section>
+<section id="dTugas" class="dialog" hidden><div class="kotak"><div class="kepala"><h2 id="tJ"></h2><button data-tutup>Tutup</button></div>
+  <div class="dua"><figure><img id="tImg" alt="Contoh foto yang diminta"><figcaption>Contoh hasil</figcaption></figure><div><p id="tT" class="besar"></p><p id="tB"></p><ul id="tS"></ul></div></div>
+  <div class="aksi"><button class="utama" id="tMulai">Mulai memotret</button></div></div></section>
+<section id="dFoto" class="dialog" hidden><div class="kotak lebar"><div class="kepala"><h2 id="fJ"></h2><b id="fN"></b></div>
+  <div id="fIsi"><figure><img id="fImg" alt="Foto kamu"><figcaption id="fK"></figcaption></figure><figure id="fC"><img id="fT" alt="Contoh foto yang diminta"><figcaption>Contoh hasil</figcaption></figure></div>
+  <ul id="fR"></ul><div class="aksi"><a id="fSimpan" download="foto-simulator.jpg">Simpan gambar</a><button id="fUlang">Atur lagi</button><button class="utama" id="fLanjut">Misi berikutnya</button></div></div></section>
+<section id="dHasil" class="dialog" hidden><div class="kotak lebar"><div class="kepala"><h2>Hasil belajar</h2><button data-tutup>Tutup</button></div>
+  <p id="rN" class="besar"></p><div id="rG"></div><div class="aksi"><button class="utama" id="rP">Unduh PDF</button></div>
+  <p class="kredit">Benda 3D dan foto lokasi dari Poly Haven (lisensi CC0). Pengembang: <b>Noves Hendiansa, S.Sn.</b></p></div></section>
+<p id="pesan" role="status" hidden></p>
+
+<script src="pustaka/three.min.js"></script>
+<script src="optik.js"></script>
+<script src="adegan.js"></script>
+<script src="kamera.js"></script>
+<script src="main.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>
